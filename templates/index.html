@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='icons/icon-192.png') }}" />
+  <title>M-Banking — Rupiah & QRIS</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div class="stage">
+    <main class="phone-shell" aria-label="Mobile Banking Web App">
+      <!-- AUTHENTICATION SCREEN -->
+      <section class="auth-screen" id="authScreen">
+        <div class="auth-wrap">
+          <div class="auth-card">
+          <div class="auth-brand">
+            <div class="auth-logo">
+              <svg viewBox="0 0 24 24" fill="currentColor">
+                <path d="M4 7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v3h-4a3 3 0 0 0 0 6h4v1a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7Z"/>
+              </svg>
+            </div>
+            <div>
+              <h1 class="auth-title">M-Banking ID</h1>
+              <p class="auth-sub">Mobile banking Rupiah, QRIS &amp; QRIS Tap</p>
+            </div>
+          </div>
+
+          <div class="auth-tabs" role="tablist">
+            <button type="button" class="auth-tab active" id="tabLogin" onclick="switchAuthMode('login')">Masuk</button>
+            <button type="button" class="auth-tab" id="tabRegister" onclick="switchAuthMode('register')">Daftar</button>
+          </div>
+
+          <!-- Login Form -->
+          <form id="loginForm" class="form-stack">
+            <div>
+              <label class="field-label" for="loginUsername">Username</label>
+              <input type="text" id="loginUsername" class="text-input" placeholder="Masukkan username" autocomplete="username" required />
+            </div>
+            <div>
+              <label class="field-label" for="loginPassword">Password</label>
+              <div class="password-wrap">
+                <input type="password" id="loginPassword" class="text-input" placeholder="Masukkan password" autocomplete="current-password" required />
+                <button type="button" class="pw-eye-btn" onclick="togglePasswordField('loginPassword')" aria-label="Tampilkan password">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+                    <circle cx="12" cy="12" r="2.8"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="auth-error hidden" id="loginError"></div>
+            <button type="submit" class="primary-btn">Masuk ke Akun</button>
+
+            <div class="demo-hint-box">
+              <span>Akun Demo: <strong>kelly</strong> / <strong>123456</strong></span>
+              <button type="button" class="preset-chip" id="btnFillDemo">Isi Demo</button>
+            </div>
+          </form>
+
+          <!-- Register Form -->
+          <form id="registerForm" class="form-stack hidden">
+            <div>
+              <label class="field-label" for="regFullName">Nama Lengkap</label>
+              <input type="text" id="regFullName" class="text-input" placeholder="Contoh: Budi Santoso" required />
+            </div>
+            <div>
+              <label class="field-label" for="regUsername">Username</label>
+              <input type="text" id="regUsername" class="text-input" placeholder="Minimal 3 karakter" autocomplete="username" required />
+            </div>
+            <div>
+              <label class="field-label" for="regPassword">Password</label>
+              <div class="password-wrap">
+                <input type="password" id="regPassword" class="text-input" placeholder="Minimal 4 karakter" autocomplete="new-password" required />
+                <button type="button" class="pw-eye-btn" onclick="togglePasswordField('regPassword')" aria-label="Tampilkan password">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+                    <circle cx="12" cy="12" r="2.8"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div class="auth-error hidden" id="registerError"></div>
+            <button type="submit" class="primary-btn">Buat Akun Baru</button>
+          </form>
+        </div>
+
+        <!-- Pre-Login Shortcuts: QRIS & QRIS Tap -->
+        <div class="prelogin-shortcuts">
+          <div class="prelogin-shortcut-head">Akses Cepat Sebelum Masuk</div>
+          <div class="prelogin-shortcut-grid">
+            <button type="button" class="prelogin-shortcut-btn" id="btnPreloginQris">
+              <span class="shortcut-icon qris">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="3" width="7" height="7" rx="1"/>
+                  <rect x="14" y="3" width="7" height="7" rx="1"/>
+                  <rect x="3" y="14" width="7" height="7" rx="1"/>
+                  <path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"/>
+                </svg>
+              </span>
+              <span class="shortcut-text">
+                <strong>QRIS</strong>
+                <small>Scan &amp; Bayar</small>
+              </span>
+            </button>
+
+            <button type="button" class="prelogin-shortcut-btn" id="btnPreloginQrisTap">
+              <span class="shortcut-icon tap">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <path d="M6 8.32a7.43 7.43 0 0 1 0 7.36"/>
+                  <path d="M10 6.2a11.76 11.76 0 0 1 0 11.6"/>
+                  <path d="M14 4a15.9 15.9 0 0 1 0 16"/>
+                  <path d="M18 2.2a20 20 0 0 1 0 19.6"/>
+                </svg>
+              </span>
+              <span class="shortcut-text">
+                <strong>QRIS Tap</strong>
+                <small>Tap NFC Instan</small>
+              </span>
+            </button>
+          </div>
+        </div>
+        </div>
+      </section>
+
+      <!-- MAIN BANKING APP (AUTHENTICATED) -->
+      <div class="app-shell hidden" id="appShell">
+        <div class="app-scroll" id="appScroll">
+          <!-- HOME VIEW -->
+          <section class="view active" id="view-home" data-view="home">
+            <header class="home-header">
+              <div class="user-profile" role="button" tabindex="0" onclick="switchView('settings')">
+                <div class="avatar-circle" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12Zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5Z"/>
+                  </svg>
+                </div>
+                <div class="greeting-text">
+                  <span class="greeting-sub" id="greetingSub">Selamat Sore,</span>
+                  <span class="greeting-name" id="homeHolderName">Kelly Victor</span>
+                </div>
+              </div>
+              <button class="icon-circle-btn bell-btn" id="btnNotifications" title="Notifikasi" aria-label="Notifikasi">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                  <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                </svg>
+                <span class="notif-dot" id="notifDot"></span>
+              </button>
+            </header>
+
+            <!-- Balance Section -->
+            <section class="balance-section">
+              <div class="account-meta-row">
+                <span class="account-label" id="accountLabel">SAVINGS ACCOUNT - 0012482983</span>
+                <button class="copy-badge-btn" id="btnCopyAccount" title="Salin nomor rekening" aria-label="Salin nomor rekening">
+                  <svg viewBox="0 0 16 16" fill="currentColor">
+                    <rect x="2" y="2" width="9" height="9" rx="2" opacity="0.35"/>
+                    <rect x="5" y="5" width="9" height="9" rx="2"/>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="balance-display-row">
+                <h1 class="balance-amount" id="homeBalanceAmount">Rp 15.245.000<span class="cents">,00</span></h1>
+                <button class="eye-circle-btn" id="btnToggleBalance" title="Sembunyikan/tampilkan saldo" aria-label="Toggle saldo">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+                    <circle cx="12" cy="12" r="2.8"/>
+                  </svg>
+                </button>
+              </div>
+
+              <div class="balance-updated-row">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9"/>
+                  <path d="M12 8v4"/>
+                  <circle cx="12" cy="16" r="0.5" fill="currentColor"/>
+                </svg>
+                <span id="balanceUpdatedLabel">Terakhir diperbarui 1 mnt lalu.</span>
+              </div>
+
+              <div class="home-valas-strip" id="homeValasStrip"></div>
+            </section>
+
+            <!-- Quick Actions -->
+            <section class="section-block">
+              <div class="section-header">
+                <h2>Quick Actions</h2>
+                <button class="text-action-btn" id="btnMoreActions">QRIS Tap</button>
+              </div>
+
+              <div class="quick-grid">
+                <button class="quick-card" id="qaSendMoney">
+                  <div class="quick-icon">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M3.4 20.4 20.85 12.92a1 1 0 0 0 0-1.84L3.4 3.6a.993.993 0 0 0-1.39.91L2 9.12c0 .5.37.93.87.99L17 12 2.87 13.88c-.5.07-.87.5-.87 1l.01 4.61c0 .71.73 1.2 1.39.91Z"/>
+                    </svg>
+                  </div>
+                  <div class="quick-title">Send Money</div>
+                  <div class="quick-sub">Transfer Rupiah instan</div>
+                </button>
+
+                <button class="quick-card" id="qaAirtime">
+                  <div class="quick-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 12v8"/>
+                      <circle cx="12" cy="10" r="1.5" fill="currentColor"/>
+                      <path d="M8.5 13.5a5 5 0 0 1 0-7"/>
+                      <path d="M15.5 6.5a5 5 0 0 1 0 7"/>
+                      <path d="M5.5 16.5a9.5 9.5 0 0 1 0-13"/>
+                      <path d="M18.5 3.5a9.5 9.5 0 0 1 0 13"/>
+                    </svg>
+                  </div>
+                  <div class="quick-title">Pulsa / Data</div>
+                  <div class="quick-sub">Isi pulsa &amp; paket data</div>
+                </button>
+
+                <button class="quick-card" id="qaPayBills">
+                  <div class="quick-icon">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M13 2 4.5 13.5H11L10 22l8.5-11.5H12L13 2Z"/>
+                    </svg>
+                  </div>
+                  <div class="quick-title">Pay Bills</div>
+                  <div class="quick-sub">PLN, PDAM, Internet, dll.</div>
+                </button>
+
+                <button class="quick-card" id="qaCards">
+                  <div class="quick-icon">
+                    <svg viewBox="0 0 24 24" fill="currentColor">
+                      <path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v1H4V7Zm0 3h16v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7Zm3 4a1 1 0 0 0 0 2h4a1 1 0 1 0 0-2H7Z"/>
+                    </svg>
+                  </div>
+                  <div class="quick-title">Cards</div>
+                  <div class="quick-sub" id="activeCardsText">3 kartu aktif</div>
+                </button>
+
+                <button class="quick-card" id="qaEmoney">
+                  <div class="quick-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/>
+                      <path d="M7 10.5a3 3 0 0 1 0 3"/>
+                      <path d="M10 9a5.5 5.5 0 0 1 0 6"/>
+                      <circle cx="16.5" cy="12" r="1.5" fill="currentColor"/>
+                    </svg>
+                  </div>
+                  <div class="quick-title">Cek e-Money</div>
+                  <div class="quick-sub" id="homeEmoneySub">Saldo NFC &amp; top up</div>
+                </button>
+
+                <button class="quick-card" id="qaValas">
+                  <div class="quick-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="9"/>
+                      <path d="M3.6 9h16.8M3.6 15h16.8"/>
+                      <path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>
+                    </svg>
+                  </div>
+                  <div class="quick-title">Mata Uang Valas</div>
+                  <div class="quick-sub" id="homeValasSub">Kurs &amp; dompet asing</div>
+                </button>
+              </div>
+            </section>
+
+            <!-- Transaction History -->
+            <section class="section-block">
+              <div class="section-header">
+                <h2>Transaction History</h2>
+                <button class="text-action-btn" id="btnHomeSeeAll">See all</button>
+              </div>
+              <div class="tx-list-card" id="homeTxList"></div>
+            </section>
+          </section>
+
+          <!-- CARDS VIEW -->
+          <section class="view" id="view-cards" data-view="cards">
+            <header class="cards-header">
+              <button class="icon-circle-btn" id="btnCardsBack" aria-label="Kembali ke Home">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m15 18-6-6 6-6"/>
+                </svg>
+              </button>
+              <h1 class="page-title">My Cards</h1>
+              <button class="icon-circle-btn" id="btnAddCard" title="Tambah kartu baru" aria-label="Tambah kartu baru">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 5v14M5 12h14"/>
+                </svg>
+              </button>
+            </header>
+
+            <div class="card-deck-wrapper">
+              <div class="card-stack" id="cardStack">
+                <div class="bank-card-back back-2" id="cardBack2"></div>
+                <div class="bank-card-back back-1" id="cardBack1"></div>
+
+                <div class="bank-card-front theme-dark-emerald" id="activeBankCard">
+                  <div class="card-top-row">
+                    <div class="card-type-wrap">
+                      <span class="card-type-label" id="cardLabel">Physical Card</span>
+                      <span class="frozen-pill hidden" id="cardFrozenPill">FROZEN</span>
+                    </div>
+                    <button class="card-eye-btn" id="btnToggleCardNumber" title="Tampilkan nomor kartu" aria-label="Tampilkan nomor kartu">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/>
+                        <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/>
+                        <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/>
+                        <line x1="2" y1="2" x2="22" y2="22"/>
+                      </svg>
+                    </button>
+                  </div>
+
+                  <div class="card-balance-block">
+                    <div class="card-avail-label">Available Balance</div>
+                    <div class="card-avail-amount" id="cardBalanceAmount">Rp 15.245.000<span class="card-cents">,00</span></div>
+                  </div>
+
+                  <div class="card-number-row">
+                    <span class="card-number-text" id="cardNumberDisplay">**** **** **** 2038</span>
+                    <span class="card-cvv-pill hidden" id="cardCvvPill">CVV 482</span>
+                  </div>
+
+                  <div class="card-bottom-row">
+                    <div class="card-meta-group">
+                      <div class="card-meta-item">
+                        <span class="meta-k">Card Holder</span>
+                        <span class="meta-v" id="cardHolderDisplay">Kelly Victor</span>
+                      </div>
+                      <div class="card-meta-item">
+                        <span class="meta-k">Expires</span>
+                        <span class="meta-v" id="cardExpiryDisplay">05/ 2029</span>
+                      </div>
+                    </div>
+                    <div class="card-brand-logo" id="cardBrandLogo">
+                      <div class="mc-circles">
+                        <span class="mc-red"></span>
+                        <span class="mc-orange"></span>
+                      </div>
+                      <span class="mc-text">mastercard</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="card-dots" id="cardDots"></div>
+            </div>
+
+            <div class="card-actions-grid">
+              <button class="card-action-tile" id="btnFreezeCard">
+                <div class="tile-icon">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2a1 1 0 0 1 1 1v2.59l1.3-1.3a1 1 0 1 1 1.4 1.42L13 8.41V11h2.59l2.7-2.7a1 1 0 1 1 1.42 1.4L18.41 11H21a1 1 0 1 1 0 2h-2.59l1.3 1.3a1 1 0 0 1-1.42 1.4L15.59 13H13v2.59l2.7 2.7a1 1 0 0 1-1.4 1.42L13 18.41V21a1 1 0 1 1-2 0v-2.59l-1.3 1.3a1 1 0 1 1-1.4-1.42L11 15.59V13H8.41l-2.7 2.7a1 1 0 0 1-1.42-1.4L5.59 13H3a1 1 0 1 1 0-2h2.59l-1.3-1.3a1 1 0 0 1 1.42-1.4L8.41 11H11V8.41l-2.7-2.7a1 1 0 1 1 1.4-1.42L11 5.59V3a1 1 0 0 1 1-1Z"/>
+                  </svg>
+                </div>
+                <span id="freezeLabel">Freeze</span>
+              </button>
+
+              <button class="card-action-tile" id="btnCardLimits">
+                <div class="tile-icon">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 4a9 9 0 0 0-9 9c0 2.02.67 3.88 1.8 5.38a1 1 0 0 0 .8.39h12.8a1 1 0 0 0 .8-.39A8.96 8.96 0 0 0 21 13a9 9 0 0 0-9-9Zm1 9.59 2.3-2.3a1 1 0 1 1 1.4 1.42l-3 3A1 1 0 0 1 12 16a1 1 0 0 1-1-1 1 1 0 0 1 .29-.71L13 13.59Z"/>
+                  </svg>
+                </div>
+                <span>Limits</span>
+              </button>
+
+              <button class="card-action-tile" id="btnCardDetails">
+                <div class="tile-icon">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <circle cx="12" cy="12" r="9" opacity="0.18"/>
+                    <path d="M12 7.5a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2ZM11 11.5v5a1 1 0 1 0 2 0v-5a1 1 0 1 0-2 0Z"/>
+                  </svg>
+                </div>
+                <span>Details</span>
+              </button>
+
+              <button class="card-action-tile" id="btnCardTopup">
+                <div class="tile-icon">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M4 7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v3h-4a3 3 0 0 0 0 6h4v1a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V7Zm12 5a1 1 0 1 0 0 2h5v-2h-5Z"/>
+                  </svg>
+                </div>
+                <span>Top up</span>
+              </button>
+            </div>
+
+            <div class="spending-card">
+              <div class="spending-top">
+                <span class="spending-label">Spent this month</span>
+                <span class="spending-values">
+                  <strong id="cardSpentAmt">Rp 8.545.000</strong><span class="limit-muted" id="cardLimitAmt">/Rp 15.245.000</span>
+                </span>
+              </div>
+              <div class="segmented-track" aria-label="Progress limit kartu">
+                <div class="segmented-fill" id="spendingFillBar" style="width: 56%"></div>
+              </div>
+              <div class="spending-bottom">
+                <span id="spendingPctLabel">56% of your monthly limit</span>
+                <span>100%</span>
+              </div>
+            </div>
+
+            <section class="section-block">
+              <div class="section-header">
+                <h2>Transactions</h2>
+                <button class="text-action-btn" id="btnCardsSeeAll">See all</button>
+              </div>
+              <div class="tx-list-card" id="cardsTxList"></div>
+            </section>
+          </section>
+
+          <!-- QRIS & QRIS TAP VIEW -->
+          <section class="view" id="view-qris" data-view="qris">
+            <header class="cards-header">
+              <button class="icon-circle-btn" id="btnQrisBack" aria-label="Kembali">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m15 18-6-6 6-6"/>
+                </svg>
+              </button>
+              <h1 class="page-title">QRIS &amp; QRIS Tap</h1>
+              <div class="qris-badge-top">ID</div>
+            </header>
+
+            <div class="prelogin-banner hidden" id="qrisPreloginBanner">
+              <span>Mode Akses Cepat • Konfirmasi masuk saat pembayaran</span>
+            </div>
+
+            <div class="qris-mode-tabs">
+              <button type="button" class="qris-mode-btn active" data-qris-tab="scan" onclick="switchQrisTab('scan')">Scan QRIS</button>
+              <button type="button" class="qris-mode-btn" data-qris-tab="tap" onclick="switchQrisTab('tap')">QRIS Tap</button>
+              <button type="button" class="qris-mode-btn" data-qris-tab="receive" onclick="switchQrisTab('receive')">QR Saya</button>
+            </div>
+
+            <!-- TAB 1: SCAN QRIS -->
+            <div class="qris-panel active" id="qris-panel-scan">
+              <div class="scanner-box">
+                <div class="scanner-frame">
+                  <span class="corner tl"></span>
+                  <span class="corner tr"></span>
+                  <span class="corner bl"></span>
+                  <span class="corner br"></span>
+                  <div class="scan-laser"></div>
+                  <svg class="scanner-qr-ghost" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <rect x="3" y="3" width="7" height="7" rx="1"/>
+                    <rect x="14" y="3" width="7" height="7" rx="1"/>
+                    <rect x="3" y="14" width="7" height="7" rx="1"/>
+                    <path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"/>
+                  </svg>
+                </div>
+                <p class="scanner-caption">Arahkan kamera ke kode QRIS merchant atau pilih merchant di bawah</p>
+              </div>
+
+              <div class="qris-form-card">
+                <div class="chip-row" style="margin-bottom: 10px;">
+                  <button type="button" class="preset-chip" onclick="fillQrisMerchant('Kopi Kenangan Jakarta', 32000)">Kopi Kenangan</button>
+                  <button type="button" class="preset-chip" onclick="fillQrisMerchant('Indomaret Point', 64500)">Indomaret</button>
+                  <button type="button" class="preset-chip" onclick="fillQrisMerchant('Resto Sederhana', 125000)">Resto Sederhana</button>
+                </div>
+
+                <form id="qrisPayForm" class="form-stack">
+                  <div>
+                    <label class="field-label" for="qrisMerchant">Merchant QRIS</label>
+                    <input type="text" id="qrisMerchant" class="text-input" placeholder="Nama merchant QRIS" value="Kopi Kenangan Jakarta" required />
+                  </div>
+                  <div>
+                    <label class="field-label" for="qrisScanSource">Sumber Dana</label>
+                    <select id="qrisScanSource" class="select-input"></select>
+                  </div>
+                  <div>
+                    <label class="field-label" for="qrisAmount">Nominal Pembayaran (Rp)</label>
+                    <input type="number" id="qrisAmount" class="text-input" min="1000" step="500" value="32000" required />
+                  </div>
+                  <button type="submit" class="primary-btn">Bayar dengan QRIS</button>
+                </form>
+              </div>
+            </div>
+
+            <!-- TAB 2: QRIS TAP (NFC) -->
+            <div class="qris-panel" id="qris-panel-tap">
+              <div class="nfc-stage-card" id="nfcStageCard">
+                <div class="nfc-pulse-wrap" id="nfcPulseWrap">
+                  <span class="nfc-ring r1"></span>
+                  <span class="nfc-ring r2"></span>
+                  <div class="nfc-core">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                      <path d="M6 8.32a7.43 7.43 0 0 1 0 7.36"/>
+                      <path d="M9.46 6.21a11.76 11.76 0 0 1 0 11.58"/>
+                      <path d="M12.91 4.1a15.91 15.91 0 0 1 .01 15.8"/>
+                      <path d="M16.37 2a20.16 20.16 0 0 1 0 20"/>
+                    </svg>
+                  </div>
+                </div>
+                <div class="nfc-title" id="nfcStatusTitle">Siap untuk QRIS Tap (NFC)</div>
+                <div class="nfc-sub" id="nfcStatusSub">Dekatkan ponsel ke mesin EDC / Gate MRT &amp; TransJakarta</div>
+              </div>
+
+              <div class="qris-form-card">
+                <div class="chip-row" style="margin-bottom: 10px;">
+                  <button type="button" class="preset-chip" onclick="fillQrisTap('MRT Jakarta Gate', 14000)">MRT Jakarta</button>
+                  <button type="button" class="preset-chip" onclick="fillQrisTap('TransJakarta Tap', 3500)">TransJakarta</button>
+                  <button type="button" class="preset-chip" onclick="fillQrisTap('Alfamart Kasir 02', 48000)">Alfamart NFC</button>
+                  <button type="button" class="preset-chip" onclick="fillQrisTap('Starbucks Reserve', 75000)">Starbucks</button>
+                </div>
+
+                <form id="qrisTapForm" class="form-stack">
+                  <div>
+                    <label class="field-label" for="tapTerminal">Terminal EDC / Gate</label>
+                    <input type="text" id="tapTerminal" class="text-input" value="MRT Jakarta Gate" required />
+                  </div>
+                  <div>
+                    <label class="field-label" for="tapSource">Sumber Dana</label>
+                    <select id="tapSource" class="select-input"></select>
+                  </div>
+                  <div>
+                    <label class="field-label" for="tapAmount">Nominal Tagihan (Rp)</label>
+                    <input type="number" id="tapAmount" class="text-input" min="500" step="500" value="14000" required />
+                  </div>
+                  <button type="submit" class="primary-btn" id="btnTriggerTap">Tap Sekarang (NFC)</button>
+                </form>
+              </div>
+            </div>
+
+            <!-- TAB 3: QRIS SAYA (TERIMA DANA) -->
+            <div class="qris-panel" id="qris-panel-receive">
+              <div class="qris-form-card hidden" id="qrisReceiveLoginNotice" style="text-align: center; margin-bottom: 12px;">
+                <p class="tx-time" style="margin-bottom: 10px; font-size: 12.5px;">Silakan masuk ke akun terlebih dahulu untuk menampilkan QRIS penerima Anda.</p>
+                <button type="button" class="primary-btn" id="btnQrisGoLogin">Masuk Sekarang</button>
+              </div>
+              <div id="qrisReceiveAuthContent">
+              <div class="my-qris-card">
+                <div class="qris-merchant-head">
+                  <strong>QRIS STANDAR NASIONAL</strong>
+                  <span id="myQrisHolderLabel">Kelly Victor</span>
+                </div>
+                <div class="qr-image-box">
+                  <img id="myQrisImage" src="/api/qris/qr" alt="Kode QRIS Akun Anda" />
+                </div>
+                <div class="qris-nmid" id="myQrisAcctLabel">NMID: ID936009140012482983</div>
+
+                <div class="inline-form-row" style="margin-top: 12px;">
+                  <input type="number" id="receiveDynamicAmt" class="text-input" placeholder="Nominal dinamis (opsional)" min="1000" step="1000" />
+                  <button type="button" class="primary-btn compact" id="btnRefreshQr">Set Rp</button>
+                </div>
+              </div>
+
+              <div class="qris-form-card" style="margin-top: 12px;">
+                <form id="qrisReceiveForm" class="form-stack">
+                  <div class="field-label">Simulasi Terima Pembayaran QRIS</div>
+                  <div class="inline-form-row">
+                    <input type="text" id="simSenderName" class="text-input" value="Andi Pratama" placeholder="Nama pengirim" required />
+                    <input type="number" id="simReceiveAmt" class="text-input" value="150000" min="1000" step="1000" required />
+                  </div>
+                  <button type="submit" class="primary-btn">Simulasikan Dana Masuk</button>
+                </form>
+              </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- E-MONEY VIEW -->
+          <section class="view" id="view-emoney" data-view="emoney">
+            <header class="cards-header">
+              <button class="icon-circle-btn" onclick="switchView('home')" aria-label="Kembali ke Home">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m15 18-6-6 6-6"/>
+                </svg>
+              </button>
+              <h1 class="page-title">Cek Saldo e-Money</h1>
+              <button class="icon-circle-btn" id="btnAddEmoneyCard" title="Tambah kartu e-Money" aria-label="Tambah kartu e-Money">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 5v14M5 12h14"/>
+                </svg>
+              </button>
+            </header>
+
+            <!-- NFC Reader Stage -->
+            <div class="nfc-stage-card emoney-stage">
+              <div class="nfc-pulse-wrap" id="emoneyNfcPulse">
+                <span class="nfc-ring r1"></span>
+                <span class="nfc-ring r2"></span>
+                <div class="nfc-core">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="6" width="18" height="12" rx="2.5"/>
+                    <path d="M8 10.5a2.5 2.5 0 0 1 0 3"/>
+                    <path d="M11 9a4.8 4.8 0 0 1 0 6"/>
+                  </svg>
+                </div>
+              </div>
+              <div class="nfc-title" id="emoneyNfcTitle">Tempelkan Kartu e-Money</div>
+              <div class="nfc-sub" id="emoneyNfcSub">Mendukung Mandiri e-Money, BCA Flazz, BNI TapCash &amp; BRI Brizzi</div>
+            </div>
+
+            <!-- Checked e-Money Result Card -->
+            <div class="emoney-result-card hidden" id="emoneyResultCard"></div>
+
+            <!-- Manual Card Number Lookup -->
+            <div class="qris-form-card" style="margin-bottom: 14px;">
+              <form id="emoneyCheckForm" class="form-stack">
+                <div>
+                  <label class="field-label" for="emoneyProvider">Jenis Kartu e-Money</label>
+                  <select id="emoneyProvider" class="select-input">
+                    <option value="Mandiri e-Money">Mandiri e-Money</option>
+                    <option value="BCA Flazz">BCA Flazz</option>
+                    <option value="BNI TapCash">BNI TapCash</option>
+                    <option value="BRI Brizzi">BRI Brizzi</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label" for="emoneyCardNumber">Nomor Kartu (16 Digit)</label>
+                  <input type="text" id="emoneyCardNumber" class="text-input" placeholder="6032 9810 4421 8890" maxlength="22" required />
+                </div>
+                <div class="chip-row">
+                  <button type="button" class="preset-chip" onclick="fillEmoneyPreset('Mandiri e-Money', '6032 9810 4421 8890')">Mandiri ••8890</button>
+                  <button type="button" class="preset-chip" onclick="fillEmoneyPreset('BCA Flazz', '7560 1182 9304 5120')">Flazz ••5120</button>
+                  <button type="button" class="preset-chip" onclick="fillEmoneyPreset('BNI TapCash', '7546 3301 8821 1044')">TapCash ••1044</button>
+                </div>
+                <button type="submit" class="primary-btn" id="btnCheckEmoney">Cek Saldo Sekarang</button>
+              </form>
+            </div>
+
+            <!-- Saved e-Money Cards -->
+            <section class="section-block">
+              <div class="section-header">
+                <h2>Kartu e-Money Tersimpan</h2>
+                <span class="muted-count" id="emoneySavedCount">0 kartu</span>
+              </div>
+              <div class="emoney-cards-list" id="emoneyCardsList"></div>
+            </section>
+          </section>
+
+          <!-- VALAS VIEW -->
+          <section class="view" id="view-valas" data-view="valas">
+            <header class="cards-header">
+              <button class="icon-circle-btn" onclick="switchView('home')" aria-label="Kembali ke Home">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m15 18-6-6 6-6"/>
+                </svg>
+              </button>
+              <h1 class="page-title">Mata Uang Valas</h1>
+              <div class="qris-badge-top">FX</div>
+            </header>
+
+            <div class="valas-hero-card">
+              <div class="valas-hero-top">
+                <span class="valas-hero-label">Total Estimasi Aset Valas</span>
+                <span class="valas-hero-pill">7 Mata Uang</span>
+              </div>
+              <div class="valas-hero-amount" id="valasTotalIdr">Rp 0</div>
+              <div class="valas-hero-sub" id="valasActiveSummary">Saldo Tabungan Rupiah: Rp 0</div>
+            </div>
+
+            <!-- Exchange / Converter Form -->
+            <div class="qris-form-card" style="margin-bottom: 16px;">
+              <div class="valas-action-tabs">
+                <button type="button" class="valas-tab-btn active" data-valas-action="buy" onclick="switchValasAction('buy')">Beli Valas</button>
+                <button type="button" class="valas-tab-btn" data-valas-action="sell" onclick="switchValasAction('sell')">Jual Valas</button>
+              </div>
+
+              <form id="valasExchangeForm" class="form-stack">
+                <div>
+                  <label class="field-label" for="valasCurrencySelect">Pilih Mata Uang</label>
+                  <select id="valasCurrencySelect" class="select-input"></select>
+                </div>
+                <div class="valas-rate-banner" id="valasRateBanner">
+                  <span>Kurs Aktif</span>
+                  <strong>Rp 15.950 / USD</strong>
+                </div>
+                <div>
+                  <label class="field-label" for="valasForeignAmount">Nominal Valas</label>
+                  <input type="number" id="valasForeignAmount" class="text-input" min="1" step="any" value="100" required />
+                </div>
+                <div class="chip-row" id="valasPresetChips">
+                  <button type="button" class="preset-chip" onclick="setValasPreset(10)">10</button>
+                  <button type="button" class="preset-chip" onclick="setValasPreset(50)">50</button>
+                  <button type="button" class="preset-chip" onclick="setValasPreset(100)">100</button>
+                  <button type="button" class="preset-chip" onclick="setValasPreset(500)">500</button>
+                </div>
+                <div>
+                  <label class="field-label" for="valasIdrInput">Estimasi Setara Rupiah (IDR)</label>
+                  <input type="number" id="valasIdrInput" class="text-input" min="1000" step="1000" />
+                </div>
+                <button type="submit" class="primary-btn" id="btnSubmitValas">Konfirmasi Beli Valas</button>
+              </form>
+            </div>
+
+            <!-- Currency Wallets & Live Rates -->
+            <section class="section-block">
+              <div class="section-header">
+                <h2>Dompet &amp; Kurs Valas</h2>
+                <span class="muted-count">IDR Rate</span>
+              </div>
+              <div class="valas-wallet-list" id="valasWalletList"></div>
+            </section>
+          </section>
+
+          <!-- ANALYTICS VIEW -->
+          <section class="view" id="view-analytics" data-view="analytics">
+            <header class="cards-header">
+              <button class="icon-circle-btn" onclick="switchView('home')" aria-label="Kembali ke Home">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m15 18-6-6 6-6"/>
+                </svg>
+              </button>
+              <h1 class="page-title">Analytics</h1>
+              <div class="header-spacer"></div>
+            </header>
+
+            <div class="analytics-summary-grid">
+              <div class="stat-pill-card">
+                <span class="stat-k">Total Pemasukan</span>
+                <strong class="stat-v income" id="statIncome">+Rp 0</strong>
+              </div>
+              <div class="stat-pill-card">
+                <span class="stat-k">Total Pengeluaran</span>
+                <strong class="stat-v expense" id="statExpense">-Rp 0</strong>
+              </div>
+            </div>
+
+            <div class="spending-card">
+              <div class="spending-top">
+                <span class="spending-label">Arus Kas Bersih</span>
+                <strong id="statNetFlow">Rp 0</strong>
+              </div>
+              <div class="analytics-bars" id="analyticsCategoryBars"></div>
+            </div>
+
+            <section class="section-block">
+              <div class="section-header">
+                <h2>Semua Transaksi</h2>
+                <span class="muted-count" id="allTxCount">0 item</span>
+              </div>
+              <div class="tx-list-card" id="analyticsTxList"></div>
+            </section>
+          </section>
+
+          <!-- SETTINGS VIEW -->
+          <section class="view" id="view-settings" data-view="settings">
+            <header class="cards-header">
+              <button class="icon-circle-btn" onclick="switchView('home')" aria-label="Kembali ke Home">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m15 18-6-6 6-6"/>
+                </svg>
+              </button>
+              <h1 class="page-title">Settings</h1>
+              <div class="header-spacer"></div>
+            </header>
+
+            <div class="settings-card">
+              <div class="settings-profile-row">
+                <div class="avatar-circle lg">
+                  <svg viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 12a4.5 4.5 0 1 0-4.5-4.5A4.5 4.5 0 0 0 12 12Zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5Z"/>
+                  </svg>
+                </div>
+                <div>
+                  <div class="settings-name" id="settingsNameDisplay">Kelly Victor</div>
+                  <div class="settings-acct" id="settingsAcctDisplay">@kelly • 0012482983</div>
+                </div>
+              </div>
+
+              <form id="settingsForm" class="settings-form">
+                <label class="field-label" for="inputHolderName">Nama Pemegang Rekening</label>
+                <div class="inline-form-row">
+                  <input type="text" id="inputHolderName" class="text-input" required />
+                  <button type="submit" class="primary-btn compact">Simpan</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="settings-card">
+              <div class="settings-item">
+                <div>
+                  <div class="settings-item-title">Sembunyikan Saldo</div>
+                  <div class="settings-item-sub">Masking nominal Rupiah di layar utama</div>
+                </div>
+                <button type="button" class="toggle-switch" id="settingsHideToggle" aria-label="Toggle mode privasi">
+                  <span></span>
+                </button>
+              </div>
+              <div class="settings-divider"></div>
+              <div class="settings-item">
+                <div>
+                  <div class="settings-item-title">Reset Data Akun</div>
+                  <div class="settings-item-sub">Kembalikan saldo awal dan transaksi bawaan</div>
+                </div>
+                <button type="button" class="danger-outline-btn" id="btnResetDemo">Reset</button>
+              </div>
+              <div class="settings-divider"></div>
+              <div class="settings-item">
+                <div>
+                  <div class="settings-item-title">Keluar Akun</div>
+                  <div class="settings-item-sub">Akhiri sesi dan kembali ke halaman login</div>
+                </div>
+                <button type="button" class="danger-outline-btn" id="btnLogout">Logout</button>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Floating Pill Bottom Navigation with Center QRIS Button -->
+        <nav class="bottom-nav" id="bottomNav" aria-label="Navigasi Utama">
+          <button class="nav-pill active" data-tab="home" onclick="switchView('home')">
+            <svg viewBox="0 0 24 24" fill="currentColor" class="nav-icon">
+              <path d="M12 3.2 3.5 10.1a1 1 0 0 0-.37.78V20a1 1 0 0 0 1 1h5.37a1 1 0 0 0 1-1v-4.5h3V20a1 1 0 0 0 1 1h5.37a1 1 0 0 0 1-1v-9.12a1 1 0 0 0-.37-.78L12 3.2Z"/>
+            </svg>
+            <span>Home</span>
+          </button>
+
+          <button class="nav-pill" data-tab="cards" onclick="switchView('cards')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="nav-icon">
+              <rect x="3" y="5" width="18" height="14" rx="2.5"/>
+              <path d="M3 10h18"/>
+              <path d="M7 15h4"/>
+            </svg>
+            <span>Cards</span>
+          </button>
+
+          <button class="nav-qris-center" data-tab="qris" onclick="switchView('qris')" title="QRIS & QRIS Tap" aria-label="QRIS dan QRIS Tap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="nav-icon">
+              <rect x="3" y="3" width="7" height="7" rx="1"/>
+              <rect x="14" y="3" width="7" height="7" rx="1"/>
+              <rect x="3" y="14" width="7" height="7" rx="1"/>
+              <path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"/>
+            </svg>
+            <span>QRIS</span>
+          </button>
+
+          <button class="nav-pill" data-tab="analytics" onclick="switchView('analytics')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" class="nav-icon">
+              <path d="M4 20h16"/>
+              <path d="M7 20v-6"/>
+              <path d="M12 20V8"/>
+              <path d="M17 20v-9"/>
+            </svg>
+            <span>Analytics</span>
+          </button>
+
+          <button class="nav-pill" data-tab="settings" onclick="switchView('settings')">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="nav-icon">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/>
+            </svg>
+            <span>Settings</span>
+          </button>
+        </nav>
+      </div>
+
+      <!-- Bottom Sheet Modal Overlay -->
+      <div class="sheet-backdrop hidden" id="sheetBackdrop">
+        <div class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+          <div class="sheet-handle"></div>
+          <div class="sheet-header">
+            <h3 id="sheetTitle">Action</h3>
+            <button class="sheet-close" id="btnCloseSheet" aria-label="Tutup modal">&times;</button>
+          </div>
+          <div class="sheet-body" id="sheetBody"></div>
+        </div>
+      </div>
+
+      <!-- Toast Feedback -->
+      <div class="toast hidden" id="toast"></div>
+    </main>
+  </div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

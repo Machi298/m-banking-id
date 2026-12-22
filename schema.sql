@@ -1,0 +1,69 @@
+CREATE DATABASE IF NOT EXISTS mbanking_db
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+USE mbanking_db;
+
+CREATE TABLE IF NOT EXISTS users (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(64) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  full_name VARCHAR(120) NOT NULL,
+  created_at DATETIME NOT NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS accounts (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL UNIQUE,
+  holder_name VARCHAR(120) NOT NULL,
+  account_type VARCHAR(60) NOT NULL,
+  account_number VARCHAR(32) NOT NULL,
+  balance DECIMAL(15, 2) NOT NULL DEFAULT 0.00,
+  currency VARCHAR(10) NOT NULL DEFAULT 'Rp',
+  hide_balance TINYINT(1) NOT NULL DEFAULT 0,
+  updated_at DATETIME NOT NULL,
+  CONSTRAINT fk_accounts_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS cards (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  label VARCHAR(80) NOT NULL,
+  brand VARCHAR(30) NOT NULL DEFAULT 'mastercard',
+  card_number_full VARCHAR(32) NOT NULL,
+  last4 VARCHAR(8) NOT NULL,
+  expiry VARCHAR(16) NOT NULL,
+  cvv VARCHAR(8) NOT NULL,
+  holder_name VARCHAR(120) NOT NULL,
+  monthly_limit DECIMAL(15, 2) NOT NULL,
+  spent_this_month DECIMAL(15, 2) NOT NULL DEFAULT 0.00,
+  is_frozen TINYINT(1) NOT NULL DEFAULT 0,
+  theme VARCHAR(40) NOT NULL DEFAULT 'dark-emerald',
+  sort_order INT NOT NULL DEFAULT 0,
+  CONSTRAINT fk_cards_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS transactions (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  card_id INT NULL,
+  title VARCHAR(160) NOT NULL,
+  subtitle_time VARCHAR(64) NOT NULL,
+  amount DECIMAL(15, 2) NOT NULL,
+  direction ENUM('credit', 'debit') NOT NULL,
+  category VARCHAR(60) NOT NULL,
+  icon_type VARCHAR(40) NOT NULL,
+  created_at DATETIME NOT NULL,
+  CONSTRAINT fk_tx_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  CONSTRAINT fk_tx_card FOREIGN KEY (card_id) REFERENCES cards(id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+CREATE TABLE IF NOT EXISTS notifications (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  user_id INT NOT NULL,
+  title VARCHAR(120) NOT NULL,
+  message VARCHAR(255) NOT NULL,
+  time_label VARCHAR(64) NOT NULL,
+  is_read TINYINT(1) NOT NULL DEFAULT 0,
+  CONSTRAINT fk_notif_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
